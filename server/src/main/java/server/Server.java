@@ -38,20 +38,17 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game",this::joinGame);
+
         javalin.ws("/ws", ws -> {
-
-        ws.onConnect(ctx -> {
-            System.out.println("WebSocket connected");
+            WebSocketHandler webSocketHandler = new WebSocketHandler();
+            ws.onConnect(ctx -> {
+                System.out.println("WebSocket connected");
+            });
+            ws.onMessage(webSocketHandler::onMessage);
+            ws.onClose(ctx -> {
+                System.out.println("WebSocket disconnected");
+            });
         });
-
-        ws.onMessage(ctx -> {
-            System.out.println(ctx.message());
-        });
-
-        ws.onClose(ctx -> {
-            System.out.println("WebSocket disconnected");
-        });
-    });
     }
 
     private void register(Context context) {
