@@ -7,6 +7,7 @@ import websocket.commands.UserGameCommand;
 import dataaccess.DataAccessException;
 import model.AuthData;
 import model.GameData;
+import websocket.messages.*;
 
 public class WebSocketHandler {
 
@@ -30,18 +31,21 @@ public class WebSocketHandler {
         try {
             AuthData auth = da.getAuth(command.getAuthToken());
             if (auth == null) {
-                System.out.println("Please log in again before joining a game.");
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Please log in again before joining a game.")));
                 return;
             }
             GameData game = da.getGame(command.getGameID());
             if(game==null){
-                System.out.println("This game does not exist.");
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: This game does not exist.")));
                 return;
             }
-            System.out.println("Authenticated: " + auth.username());
-            System.out.println("Game found: " + command.getGameID());
+            ctx.send(new Gson().toJson(
+                    new LoadGameMessage(game.game())));
         } catch (DataAccessException e) {
-            System.out.println("Unable to connect to the game.");
+            ctx.send(new Gson().toJson(
+                    new ErrorMessage("Error: Unable to connect to the game.")));
         }
     }
 
