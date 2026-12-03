@@ -6,6 +6,7 @@ import io.javalin.websocket.WsMessageContext;
 import websocket.commands.UserGameCommand;
 import dataaccess.DataAccessException;
 import model.AuthData;
+import model.GameData;
 
 public class WebSocketHandler {
 
@@ -32,7 +33,13 @@ public class WebSocketHandler {
                 System.out.println("Please log in again before joining a game.");
                 return;
             }
+            GameData game = da.getGame(command.getGameID());
+            if(game==null){
+                System.out.println("This game does not exist.");
+                return;
+            }
             System.out.println("Authenticated: " + auth.username());
+            System.out.println("Game found: " + command.getGameID());
         } catch (DataAccessException e) {
             System.out.println("Unable to connect to the game.");
         }
