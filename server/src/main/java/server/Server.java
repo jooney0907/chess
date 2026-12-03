@@ -40,7 +40,7 @@ public class Server {
         javalin.put("/game",this::joinGame);
 
         javalin.ws("/ws", ws -> {
-            WebSocketHandler webSocketHandler = new WebSocketHandler();
+            WebSocketHandler webSocketHandler = new WebSocketHandler(da);
             ws.onConnect(ctx -> {
                 System.out.println("WebSocket connected");
             });
