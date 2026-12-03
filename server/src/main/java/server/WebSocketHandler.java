@@ -4,6 +4,8 @@ import dataaccess.DataAccess;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsMessageContext;
 import websocket.commands.UserGameCommand;
+import dataaccess.DataAccessException;
+import model.AuthData;
 
 public class WebSocketHandler {
 
@@ -24,7 +26,16 @@ public class WebSocketHandler {
 
     }
     private void connect(UserGameCommand command, WsMessageContext ctx) {
-        System.out.println("CONNECT received");
+        try {
+            AuthData auth = da.getAuth(command.getAuthToken());
+            if (auth == null) {
+                System.out.println("Please log in again before joining a game.");
+                return;
+            }
+            System.out.println("Authenticated: " + auth.username());
+        } catch (DataAccessException e) {
+            System.out.println("Unable to connect to the game.");
+        }
     }
 
 }
