@@ -9,6 +9,7 @@ import model.AuthData;
 import model.GameData;
 import websocket.messages.*;
 import java.io.IOException;
+import websocket.commands.MakeMoveCommand;
 
 public class WebSocketHandler {
 
@@ -22,7 +23,8 @@ public class WebSocketHandler {
                 ctx.message(), UserGameCommand.class);
         switch (command.getCommandType()) {
             case CONNECT -> connect(command, ctx);
-            case MAKE_MOVE -> {}
+            case MAKE_MOVE -> makeMove(
+                    new Gson().fromJson(ctx.message(), MakeMoveCommand.class), ctx);
             case LEAVE -> {}
             case RESIGN -> {}
         }
@@ -60,6 +62,9 @@ public class WebSocketHandler {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to connect to the game.")));
         }
+    }
+    private void makeMove(MakeMoveCommand command, WsMessageContext ctx) {
+
     }
 
 }
