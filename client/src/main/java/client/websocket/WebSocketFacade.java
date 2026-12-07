@@ -87,4 +87,14 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
+    public void close() throws ResponseException{
+        try{
+            this.session.close();
+        } catch(IOException e) {
+            throw new ResponseException(
+                    ResponseException.Code.ServerError, e.getMessage());
+        }
+
+    }
+
 }

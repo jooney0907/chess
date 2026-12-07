@@ -9,10 +9,14 @@ import java.net.http.*;
 import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import client.websocket.WebSocketFacade;
+import client.websocket.NotificationHandler;
+import chess.ChessMove;
 
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
+    private WebSocketFacade webSocket;
 
     public ServerFacade(int port) {
         serverUrl = "http://localhost:" + port;
@@ -58,6 +62,12 @@ public class ServerFacade {
         handleResponse(response, null);
     }
 
+    public void connect(String authToken, int gameID,
+                        NotificationHandler notificationHandler)
+            throws ResponseException {
+        webSocket = new WebSocketFacade(serverUrl, notificationHandler);
+        webSocket.connect(authToken, gameID);
+    }
     public void joinGame(String authToken, String teamColor, int gameID) throws ResponseException{
         var body = new JoinGameRequest(teamColor, gameID);
         var request = authTokBuildRequest("PUT", "/game",body, authToken);
