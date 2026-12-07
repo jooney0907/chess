@@ -5,6 +5,7 @@ import java.util.*;
 import client.ServerFacade;
 import exception.ResponseException;
 
+
 public class ChessClient {
 
     private final ServerFacade server;
