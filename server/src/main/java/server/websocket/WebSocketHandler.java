@@ -10,6 +10,7 @@ import model.GameData;
 import websocket.messages.*;
 import java.io.IOException;
 import websocket.commands.MakeMoveCommand;
+import chess.ChessGame;
 
 public class WebSocketHandler {
 
@@ -64,6 +65,40 @@ public class WebSocketHandler {
         }
     }
     private void makeMove(MakeMoveCommand command, WsMessageContext ctx) {
+        try {
+            AuthData auth = da.getAuth(command.getAuthToken());
+            if (auth == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Please log in again.")));
+                return;
+            }
+            GameData game = da.getGame(command.getGameID());
+            if (game == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: This game does not exist.")));
+                return;
+            }
+            ChessGame.TeamColor color;
+            if (auth.username().equals(game.whiteUsername())) {
+                color = ChessGame.TeamColor.WHITE;
+            } else if (auth.username().equals(game.blackUsername())) {
+                color = ChessGame.TeamColor.BLACK;
+            } else {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Observers cannot make moves.")));
+                return;
+            }
+
+            if (game.game().getTeamTurn() != color) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: It is not your turn.")));
+                return;
+            }
+
+        } catch (DataAccessException e) {
+            ctx.send(new Gson().toJson(
+                    new ErrorMessage("Error: Unable to make move.")));
+        }
 
     }
 
