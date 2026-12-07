@@ -156,10 +156,30 @@ public class WebSocketHandler {
                         new ErrorMessage("Error: This game does not exist.")));
                 return;
             }
-        } catch (DataAccessException e) {
+            if (auth.username().equals(game.whiteUsername())) {
+                da.updateGame(new GameData(
+                        game.gameID(),
+                        null,
+                        game.blackUsername(),
+                        game.gameName(),
+                        game.game()));
+            } else if (auth.username().equals(game.blackUsername())) {
+                da.updateGame(new GameData(
+                        game.gameID(),
+                        game.whiteUsername(),
+                        null,
+                        game.gameName(),
+                        game.game()));
+            }
+            connections.close(ctx.session);
+            String message = auth.username() + " has left the game.";
+            connections.sendNotification(ctx, command.getGameID(),
+                    new NotificationMessage(message));
+        } catch (DataAccessException | IOException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to leave the game.")));
         }
+
     }
     private String toChessNotation(int row, int col) {
         char file = (char) ('a' + col - 1);
