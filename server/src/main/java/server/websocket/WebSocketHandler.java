@@ -96,10 +96,12 @@ public class WebSocketHandler {
             }
             game.game().makeMove(command.getChessMove());
             da.updateGame(game);
+            connections.sendGame(command.getGameID(),
+                    new LoadGameMessage(game.game()));
         } catch (InvalidMoveException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: That move is not valid.")));
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | IOException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to make move.")));
         }

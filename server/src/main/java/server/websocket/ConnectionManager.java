@@ -5,6 +5,7 @@ import org.eclipse.jetty.websocket.api.Session;
 import com.google.gson.Gson;
 import websocket.messages.NotificationMessage;
 import java.io.IOException;
+import websocket.messages.LoadGameMessage;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,6 +29,17 @@ public class ConnectionManager {
                     if (!c.getKey().equals(ctx.session)) {
                         c.getKey().getRemote().sendString(msg);
                     }
+                }
+            }
+        }
+    }
+    public void sendGame(Integer gameID, LoadGameMessage message) throws IOException {
+        String msg = new Gson().toJson(message);
+
+        for (var c : connections.entrySet()) {
+            if (c.getValue().equals(gameID)) {
+                if (c.getKey().isOpen()) {
+                    c.getKey().getRemote().sendString(msg);
                 }
             }
         }
