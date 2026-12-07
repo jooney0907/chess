@@ -56,4 +56,24 @@ public class WebSocketFacade extends Endpoint {
                     ResponseException.Code.ServerError, ex.getMessage());
         }
     }
+    public void makeMove(String authToken, int gameID, ChessMove move)
+            throws ResponseException {
+        try {
+            var command = new MakeMoveCommand(authToken, gameID, move);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (IOException ex) {
+            throw new ResponseException(
+                    ResponseException.Code.ServerError, ex.getMessage());
+        }
+    }
+    public void leave(String authToken, int gameID) throws ResponseException {
+        try {
+            var command = new UserGameCommand(
+                    UserGameCommand.CommandType.LEAVE, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (IOException ex) {
+            throw new ResponseException(
+                    ResponseException.Code.ServerError, ex.getMessage());
+        }
+    }
 }
