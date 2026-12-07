@@ -76,10 +76,12 @@ public class ChessClient {
                 """;
         } else {
             return """
-                leave - the current game
-                logout - when you are done
-                quit - playing chess
-                help - with possible commands
+                redraw - redraws the chess board
+                leave - leaves the game
+                resign - forfeit and end the game
+                move <POSITION> <POSITION> - make a chess move
+                highlight <POSITION> - shows the legal moves for a piece
+                help - print possible commands
                 """;
         }
     }
