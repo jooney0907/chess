@@ -128,6 +128,21 @@ public class ServerFacade {
         }
         return null;
     }
+    public void makeMove(String authToken, int gameID, ChessMove move)
+            throws ResponseException {
+        webSocket.makeMove(authToken, gameID, move);
+    }
+    public void leave(String authToken, int gameID)
+            throws ResponseException {
+        webSocket.leave(authToken, gameID);
+        webSocket.close();
+        webSocket = null;
+    }
+
+    public void resign(String authToken, int gameID)
+            throws ResponseException {
+        webSocket.resign(authToken, gameID);
+    }
 
     private boolean isSuccessful(int status) {
         return status / 100 == 2;
