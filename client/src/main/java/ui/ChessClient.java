@@ -48,9 +48,11 @@ public class ChessClient implements NotificationHandler{
                 case "list" -> listGames();
                 case "join" -> joinGame(params);
                 case "observe" -> observeGame(params);
+                case "redraw" -> redraw();
                 case "leave" -> leaveGame();
                 case "quit" -> "quit";
                 case "help" -> help();
+
                 default -> "Unknown command. Type 'help' for available commands.";
             };
         } catch (ResponseException ex) {
@@ -223,13 +225,13 @@ public class ChessClient implements NotificationHandler{
             currentGameID = game.gameID();
             currentColor = ChessGame.TeamColor.valueOf(color);
             state = State.INGAME;
-            ChessBoard board = new ChessBoard();
-            board.resetBoard();
-            PrintChessBoard printer = new PrintChessBoard(currentColor);
-            printer.print(board);
+            server.connect(authToken, currentGameID, this);
             return "Successfully joined " + game.gameName() + " as " + color;
         } catch (ResponseException e) {
-            return "Game is full.";
+            currentGameID = 0;
+            currentColor = null;
+            state = State.SIGNEDIN;
+            return "Unable to join game.";
         }
     }
     private String observeGame(String[] params) throws ResponseException {
@@ -257,20 +259,40 @@ public class ChessClient implements NotificationHandler{
         currentGameID = game.gameID();
         currentColor = null;
         state = State.INGAME;
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
-        PrintChessBoard printer = new PrintChessBoard(currentColor);
-        printer.print(board);
+        try {
+            server.connect(authToken, currentGameID, this);
+        } catch (ResponseException e) {
+            currentGameID = 0;
+            state = State.SIGNEDIN;
+            return "Unable to observe game.";
+        }
         return "Observing " + game.gameName();
     }
-    private String leaveGame() {
+
+    private String redraw() {
         if (state != State.INGAME) {
             return "You are not currently in a game.";
         }
+        if (currentGame == null) {
+            return "The game is still loading.";
+        }
+        PrintChessBoard printer = new PrintChessBoard(currentColor);
+        printer.print(currentGame.getBoard());
+        return "";
+    }
+    private String leaveGame() throws ResponseException {
+        if (state != State.INGAME) {
+            return "You are not currently in a game.";
+        }
+        server.leave(authToken, currentGameID);
         currentGameID = 0;
         currentColor = null;
+        currentGame = null;
         state = State.SIGNEDIN;
         return "You have left the game.";
     }
+
+
+
 
     }
