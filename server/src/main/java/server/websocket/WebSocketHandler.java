@@ -8,6 +8,7 @@ import dataaccess.DataAccessException;
 import model.AuthData;
 import model.GameData;
 import websocket.messages.*;
+import java.io.IOException;
 
 public class WebSocketHandler {
 
@@ -45,7 +46,17 @@ public class WebSocketHandler {
             connections.connect(command.getGameID(), ctx);
             ctx.send(new Gson().toJson(
                     new LoadGameMessage(game.game())));
-        } catch (DataAccessException e) {
+            String message;
+            if (auth.username().equals(game.whiteUsername())) {
+                message = auth.username() + " joined as WHITE.";
+            } else if (auth.username().equals(game.blackUsername())) {
+                message = auth.username() + " joined as BLACK.";
+            } else {
+                message = auth.username() + " joined as an observer.";
+            }
+            connections.sendNotification(ctx, command.getGameID(),
+                    new NotificationMessage(message));
+        } catch (DataAccessException | IOException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to connect to the game.")));
         }
