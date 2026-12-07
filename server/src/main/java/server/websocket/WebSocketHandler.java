@@ -195,16 +195,33 @@ public class WebSocketHandler {
                         new ErrorMessage("Error: This game does not exist.")));
                 return;
             }
+
             if (!auth.username().equals(game.whiteUsername()) &&
                     !auth.username().equals(game.blackUsername())) {
                 ctx.send(new Gson().toJson(
                         new ErrorMessage("Error: Observers cannot resign.")));
                 return;
             }
-        } catch (DataAccessException e) {
+            ChessGame.TeamColor turn = game.game().getTeamTurn();
+            if (turn == null ||
+                    game.game().isInCheckmate(turn) ||
+                    game.game().isInStalemate(turn)) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: The game is already over.")));
+                return;
+            }
+            game.game().setTeamTurn(null);
+            da.updateGame(game);
+            String message = auth.username() + " has resigned.";
+
+            connections.sendNotificationAll(command.getGameID(),
+                    new NotificationMessage(message));
+        } catch (DataAccessException | IOException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to resign.")));
+
         }
+
     }
 
     private String toChessNotation(int row, int col) {
