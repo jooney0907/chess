@@ -27,7 +27,7 @@ public class WebSocketHandler {
             case CONNECT -> connect(command, ctx);
             case MAKE_MOVE -> makeMove(
                     new Gson().fromJson(ctx.message(), MakeMoveCommand.class), ctx);
-            case LEAVE -> {}
+            case LEAVE -> leave(command, ctx);
             case RESIGN -> {}
         }
 
@@ -140,6 +140,25 @@ public class WebSocketHandler {
         } catch (DataAccessException | IOException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to make move.")));
+        }
+    }
+    private void leave(UserGameCommand command, WsMessageContext ctx) {
+        try {
+            AuthData auth = da.getAuth(command.getAuthToken());
+            if (auth == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Please log in again.")));
+                return;
+            }
+            GameData game = da.getGame(command.getGameID());
+            if (game == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: This game does not exist.")));
+                return;
+            }
+        } catch (DataAccessException e) {
+            ctx.send(new Gson().toJson(
+                    new ErrorMessage("Error: Unable to leave the game.")));
         }
     }
     private String toChessNotation(int row, int col) {
