@@ -2,6 +2,7 @@ package dataaccess.sql;
 
 import chess.ChessGame;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.DatabaseManager;
@@ -230,7 +231,7 @@ public class SqlDataAccess implements DataAccess {
     @Override
     public void updateGame(GameData gameData) throws DataAccessException {
         var statement = "UPDATE games SET whiteUsername = ?, blackUsername = ?, gameName = ?, game = ? WHERE gameID = ? ";
-        Gson gson = new Gson();
+        Gson gson = new GsonBuilder().serializeNulls().create();
         String gameJson = gson.toJson(gameData.game());
         try (var conn = DatabaseManager.getConnection();
              var preparedStatement = conn.prepareStatement(statement)) {
