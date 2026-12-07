@@ -33,6 +33,19 @@ public class ConnectionManager {
             }
         }
     }
+
+    public void sendNotificationAll(Integer gameID,
+                                    NotificationMessage message) throws IOException {
+        String msg = new Gson().toJson(message);
+
+        for (var c : connections.entrySet()) {
+            if (c.getValue().equals(gameID)) {
+                if (c.getKey().isOpen()) {
+                    c.getKey().getRemote().sendString(msg);
+                }
+            }
+        }
+    }
     public void sendGame(Integer gameID, LoadGameMessage message) throws IOException {
         String msg = new Gson().toJson(message);
 

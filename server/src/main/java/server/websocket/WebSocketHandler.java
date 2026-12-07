@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessMove;
 import dataaccess.DataAccess;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsMessageContext;
@@ -98,6 +99,34 @@ public class WebSocketHandler {
             da.updateGame(game);
             connections.sendGame(command.getGameID(),
                     new LoadGameMessage(game.game()));
+            ChessMove move = command.getChessMove();
+            String start = toChessNotation(
+                    move.getStartPosition().getRow(),
+                    move.getStartPosition().getColumn());
+            String end = toChessNotation(
+                    move.getEndPosition().getRow(),
+                    move.getEndPosition().getColumn());
+            String message = auth.username() + " moved from " + start + " to " + end;
+            connections.sendNotification(ctx, command.getGameID(),
+                    new NotificationMessage(message));
+            ChessGame.TeamColor nextTurn = game.game().getTeamTurn();
+            String nextPlayer;
+            if (nextTurn == ChessGame.TeamColor.WHITE) {
+                nextPlayer = game.whiteUsername();
+            } else {
+                nextPlayer = game.blackUsername();
+            }
+
+            if (game.game().isInCheckmate(nextTurn)) {
+                connections.sendNotificationAll(command.getGameID(),
+                        new NotificationMessage(nextPlayer + " is in checkmate."));
+            } else if (game.game().isInStalemate(nextTurn)) {
+                connections.sendNotificationAll(command.getGameID(),
+                        new NotificationMessage("The game ended in stalemate."));
+            } else if (game.game().isInCheck(nextTurn)) {
+                connections.sendNotificationAll(command.getGameID(),
+                        new NotificationMessage(nextPlayer + " is in check."));
+            }
         } catch (InvalidMoveException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: That move is not valid.")));
@@ -105,8 +134,9 @@ public class WebSocketHandler {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to make move.")));
         }
-
-
     }
-
+    private String toChessNotation(int row, int col) {
+        char file = (char) ('a' + col - 1);
+        return "" + file + row;
+    }
 }
