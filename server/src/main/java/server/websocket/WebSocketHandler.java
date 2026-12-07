@@ -1,4 +1,4 @@
-package server;
+package server.websocket;
 
 import dataaccess.DataAccess;
 import com.google.gson.Gson;
@@ -12,7 +12,7 @@ import websocket.messages.*;
 public class WebSocketHandler {
 
     private final DataAccess da;
-
+    private final ConnectionManager connections = new ConnectionManager();
     public WebSocketHandler(DataAccess da) {
         this.da = da;
     }
@@ -35,12 +35,14 @@ public class WebSocketHandler {
                         new ErrorMessage("Error: Please log in again before joining a game.")));
                 return;
             }
+
             GameData game = da.getGame(command.getGameID());
             if(game==null){
                 ctx.send(new Gson().toJson(
                         new ErrorMessage("Error: This game does not exist.")));
                 return;
             }
+            connections.connect(command.getGameID(), ctx);
             ctx.send(new Gson().toJson(
                     new LoadGameMessage(game.game())));
         } catch (DataAccessException e) {

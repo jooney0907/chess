@@ -6,6 +6,7 @@ import model.CreateGameRequest;
 import model.JoinGameRequest;
 import model.LoginRequest;
 import model.LogoutRequest;
+import server.websocket.WebSocketHandler;
 import service.*;
 import io.javalin.*;
 import io.javalin.http.*;
