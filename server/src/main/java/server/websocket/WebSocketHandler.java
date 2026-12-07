@@ -28,7 +28,7 @@ public class WebSocketHandler {
             case MAKE_MOVE -> makeMove(
                     new Gson().fromJson(ctx.message(), MakeMoveCommand.class), ctx);
             case LEAVE -> leave(command, ctx);
-            case RESIGN -> {}
+            case RESIGN -> resign(command, ctx);
         }
 
     }
@@ -181,6 +181,32 @@ public class WebSocketHandler {
         }
 
     }
+    private void resign(UserGameCommand command, WsMessageContext ctx) {
+        try {
+            AuthData auth = da.getAuth(command.getAuthToken());
+            if (auth == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Please log in again.")));
+                return;
+            }
+            GameData game = da.getGame(command.getGameID());
+            if (game == null) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: This game does not exist.")));
+                return;
+            }
+            if (!auth.username().equals(game.whiteUsername()) &&
+                    !auth.username().equals(game.blackUsername())) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: Observers cannot resign.")));
+                return;
+            }
+        } catch (DataAccessException e) {
+            ctx.send(new Gson().toJson(
+                    new ErrorMessage("Error: Unable to resign.")));
+        }
+    }
+
     private String toChessNotation(int row, int col) {
         char file = (char) ('a' + col - 1);
         return "" + file + row;
