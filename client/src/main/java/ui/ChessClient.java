@@ -4,15 +4,17 @@ import chess.*;
 import java.util.*;
 import client.ServerFacade;
 import exception.ResponseException;
+import client.websocket.NotificationHandler;
+import websocket.messages.*;
 
-
-public class ChessClient {
+public class ChessClient implements NotificationHandler{
 
     private final ServerFacade server;
     private String authToken = null;
     private State state = State.SIGNEDOUT;
     private int currentGameID;
     private ChessGame.TeamColor currentColor;
+    private volatile ChessGame currentGame;
 
     public ChessClient(ServerFacade server) {
         this.server = server;
@@ -85,7 +87,24 @@ public class ChessClient {
                 """;
         }
     }
-
+    @Override
+    public void notify(ServerMessage message) {
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {
+                currentGame = ((LoadGameMessage) message).getGame();
+                PrintChessBoard printer = new PrintChessBoard(currentColor);
+                printer.print(currentGame.getBoard());
+            }
+            case NOTIFICATION -> {
+                System.out.println(
+                        ((NotificationMessage) message).getMessage());
+            }
+            case ERROR -> {
+                System.out.println(
+                        ((ErrorMessage) message).getErrorMessage());
+            }
+        }
+    }
         private String register(String[] params) throws ResponseException{
             if (state != State.SIGNEDOUT) {
                 return "You are already logged in.";
