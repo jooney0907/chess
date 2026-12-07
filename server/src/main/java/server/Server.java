@@ -46,9 +46,7 @@ public class Server {
                 System.out.println("WebSocket connected");
             });
             ws.onMessage(webSocketHandler::onMessage);
-            ws.onClose(ctx -> {
-                System.out.println("WebSocket disconnected");
-            });
+            ws.onClose(webSocketHandler::onClose);
         });
     }
 

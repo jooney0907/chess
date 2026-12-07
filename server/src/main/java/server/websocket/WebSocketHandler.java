@@ -13,6 +13,8 @@ import java.io.IOException;
 import websocket.commands.MakeMoveCommand;
 import chess.ChessGame;
 import chess.InvalidMoveException;
+import io.javalin.websocket.WsCloseContext;
+
 public class WebSocketHandler {
 
     private final DataAccess da;
@@ -31,6 +33,10 @@ public class WebSocketHandler {
             case RESIGN -> resign(command, ctx);
         }
 
+    }
+
+    public void onClose(WsCloseContext ctx) {
+        connections.close(ctx.session);
     }
     private void connect(UserGameCommand command, WsMessageContext ctx) {
         try {
