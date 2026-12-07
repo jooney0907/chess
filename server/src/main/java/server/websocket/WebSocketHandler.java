@@ -89,7 +89,14 @@ public class WebSocketHandler {
                         new ErrorMessage("Error: Observers cannot make moves.")));
                 return;
             }
-
+            ChessGame.TeamColor turn = game.game().getTeamTurn();
+            if (turn == null ||
+                    game.game().isInCheckmate(turn) ||
+                    game.game().isInStalemate(turn)) {
+                ctx.send(new Gson().toJson(
+                        new ErrorMessage("Error: The game is already over.")));
+                return;
+            }
             if (game.game().getTeamTurn() != color) {
                 ctx.send(new Gson().toJson(
                         new ErrorMessage("Error: It is not your turn.")));
