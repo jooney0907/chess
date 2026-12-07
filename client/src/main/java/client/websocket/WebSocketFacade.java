@@ -1,9 +1,45 @@
 package client.websocket;
 
 import jakarta.websocket.*;
+import com.google.gson.Gson;
+import exception.ResponseException;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import websocket.messages.*;
 
 public class WebSocketFacade extends Endpoint {
+    private Session session;
+    private NotificationHandler notificationHandler;
+    public WebSocketFacade(String url, NotificationHandler notificationHandler)
+            throws ResponseException {
+        try {
+            url = url.replace("http", "ws");
+            URI socketURI = new URI(url + "/ws");
+            this.notificationHandler = notificationHandler;
+            WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+            this.session = container.connectToServer(this, socketURI);
+            this.session.addMessageHandler(new MessageHandler.Whole<String>() {
+                @Override
+                public void onMessage(String message) {
+                    Gson gson = new Gson();
+                    ServerMessage serverMessage = gson.fromJson(message, ServerMessage.class);
 
+                    switch (serverMessage.getServerMessageType()) {
+                        case LOAD_GAME -> notificationHandler.notify(
+                                gson.fromJson(message, LoadGameMessage.class));
+                        case NOTIFICATION -> notificationHandler.notify(
+                                gson.fromJson(message, NotificationMessage.class));
+                        case ERROR -> notificationHandler.notify(
+                                gson.fromJson(message, ErrorMessage.class));
+                    }
+                }
+            });
+        } catch (DeploymentException | IOException | URISyntaxException ex) {
+            throw new ResponseException(
+                    ResponseException.Code.ServerError, ex.getMessage());
+        }
+    }
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
