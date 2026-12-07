@@ -11,7 +11,7 @@ import websocket.messages.*;
 import java.io.IOException;
 import websocket.commands.MakeMoveCommand;
 import chess.ChessGame;
-
+import chess.InvalidMoveException;
 public class WebSocketHandler {
 
     private final DataAccess da;
@@ -94,11 +94,16 @@ public class WebSocketHandler {
                         new ErrorMessage("Error: It is not your turn.")));
                 return;
             }
-
+            game.game().makeMove(command.getChessMove());
+            da.updateGame(game);
+        } catch (InvalidMoveException e) {
+            ctx.send(new Gson().toJson(
+                    new ErrorMessage("Error: That move is not valid.")));
         } catch (DataAccessException e) {
             ctx.send(new Gson().toJson(
                     new ErrorMessage("Error: Unable to make move.")));
         }
+
 
     }
 
