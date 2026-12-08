@@ -169,8 +169,11 @@ public class ChessClient implements NotificationHandler{
                 printer.print(currentGame.getBoard());
             }
             case NOTIFICATION -> {
-                System.out.println(
-                        ((NotificationMessage) message).getMessage());
+                String notification = ((NotificationMessage) message).getMessage();
+                if (currentGame != null && notification.endsWith(" has resigned.")) {
+                    currentGame.setTeamTurn(null);
+                }
+                System.out.println(notification);
             }
             case ERROR -> {
                 System.out.println(
