@@ -15,6 +15,7 @@ public class ChessClient implements NotificationHandler{
     private int currentGameID;
     private ChessGame.TeamColor currentColor;
     private volatile ChessGame currentGame;
+    private final Scanner scanner = new Scanner(System.in);
 
     public ChessClient(ServerFacade server) {
         this.server = server;
@@ -22,8 +23,6 @@ public class ChessClient implements NotificationHandler{
     public void run() {
         System.out.println("Welcome to Chess!");
         System.out.println("Type 'help' to see available commands.");
-
-        Scanner scanner = new Scanner(System.in);
         String result = "";
 
         while (!result.equals("quit")) {
@@ -51,6 +50,7 @@ public class ChessClient implements NotificationHandler{
                 case "redraw" -> redraw();
                 case "leave" -> leaveGame();
                 case "highlight" -> highlightMoves(params);
+                case "move" -> makeMove(params);
                 case "quit" -> "quit";
                 case "help" -> help();
 
@@ -58,6 +58,38 @@ public class ChessClient implements NotificationHandler{
             };
         } catch (ResponseException ex) {
             return "Error: " + ex.getMessage();
+        }
+    }
+
+    private String makeMove(String[] params) throws ResponseException {
+        if (state != State.INGAME) {
+            return "You are not currently in a game.";
+        }
+        if (currentColor == null) {
+            return "Observers cannot make moves.";
+        }
+        if (currentGame == null) {
+            return "The game is still loading.";
+        }
+        if (params.length != 2) {
+            return "Please enter the start and end positions.";
+        }
+
+        try {
+            ChessPosition moveFrom = parseSquare(params[0]);
+            ChessPosition moveTo = parseSquare(params[1]);
+
+            ChessPiece.PieceType promotionPiece = null;
+
+            if (checkPromotion(moveFrom, moveTo)) {
+                promotionPiece = getPromotionPiece();
+            }
+
+            ChessMove move = new ChessMove(moveFrom, moveTo, promotionPiece);
+            server.makeMove(authToken, currentGameID, move);
+            return "";
+        } catch (Exception e) {
+            return e.getMessage();
         }
     }
 
@@ -327,6 +359,38 @@ public class ChessClient implements NotificationHandler{
             return "";
         } catch (Exception e) {
             return e.getMessage();
+        }
+    }
+    private boolean checkPromotion(ChessPosition start, ChessPosition end) {
+        ChessPiece piece = currentGame.getBoard().getPiece(start);
+
+        if (piece == null || piece.getPieceType() != ChessPiece.PieceType.PAWN) {
+            return false;
+        }
+        if (piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
+            return end.getRow() == 8;
+        }
+        return end.getRow() == 1;
+    }
+    private ChessPiece.PieceType getPromotionPiece() {
+        while (true) {
+            System.out.println("What piece would you like to promote to?");
+            String input = scanner.nextLine().toLowerCase().trim();
+            switch (input) {
+                case "queen" -> {
+                    return ChessPiece.PieceType.QUEEN;
+                }
+                case "rook" -> {
+                    return ChessPiece.PieceType.ROOK;
+                }
+                case "bishop" -> {
+                    return ChessPiece.PieceType.BISHOP;
+                }
+                case "knight" -> {
+                    return ChessPiece.PieceType.KNIGHT;
+                }
+                default -> System.out.println("Please enter a valid promotion piece.");
+            }
         }
     }
 
