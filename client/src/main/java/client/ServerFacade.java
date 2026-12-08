@@ -65,7 +65,9 @@ public class ServerFacade {
     public void connect(String authToken, int gameID,
                         NotificationHandler notificationHandler)
             throws ResponseException {
-        webSocket = new WebSocketFacade(serverUrl, notificationHandler);
+        if (webSocket == null) {
+            webSocket = new WebSocketFacade(serverUrl, notificationHandler);
+        }
         webSocket.connect(authToken, gameID);
     }
     public void joinGame(String authToken, String teamColor, int gameID) throws ResponseException{
@@ -135,8 +137,6 @@ public class ServerFacade {
     public void leave(String authToken, int gameID)
             throws ResponseException {
         webSocket.leave(authToken, gameID);
-        webSocket.close();
-        webSocket = null;
     }
 
     public void resign(String authToken, int gameID)

@@ -78,6 +78,19 @@ public class ChessClient implements NotificationHandler{
         try {
             ChessPosition moveFrom = parseSquare(params[0]);
             ChessPosition moveTo = parseSquare(params[1]);
+            Collection<ChessMove> validMoves = currentGame.validMoves(moveFrom);
+            boolean valid = false;
+            if (validMoves != null) {
+                for (ChessMove move : validMoves) {
+                    if (move.getEndPosition().equals(moveTo)) {
+                        valid = true;
+                        break;
+                    }
+                }
+            }
+            if (!valid) {
+                return "That move is not valid.";
+            }
 
             ChessPiece.PieceType promotionPiece = null;
 
