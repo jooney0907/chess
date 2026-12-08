@@ -218,6 +218,8 @@ public class WebSocketHandler {
             }
             game.game().setTeamTurn(null);
             da.updateGame(game);
+            connections.sendGame(command.getGameID(),
+                    new LoadGameMessage(game.game()));
             String message = auth.username() + " has resigned.";
 
             connections.sendNotificationAll(command.getGameID(),

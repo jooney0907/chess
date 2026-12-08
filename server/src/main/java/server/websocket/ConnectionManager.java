@@ -1,5 +1,6 @@
 package server.websocket;
 
+import com.google.gson.GsonBuilder;
 import io.javalin.websocket.WsMessageContext;
 import org.eclipse.jetty.websocket.api.Session;
 import com.google.gson.Gson;
@@ -47,7 +48,7 @@ public class ConnectionManager {
         }
     }
     public void sendGame(Integer gameID, LoadGameMessage message) throws IOException {
-        String msg = new Gson().toJson(message);
+        String msg = new GsonBuilder().serializeNulls().create().toJson(message);
 
         for (var c : connections.entrySet()) {
             if (c.getValue().equals(gameID)) {

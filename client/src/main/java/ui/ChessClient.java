@@ -51,6 +51,7 @@ public class ChessClient implements NotificationHandler{
                 case "leave" -> leaveGame();
                 case "highlight" -> highlightMoves(params);
                 case "move" -> makeMove(params);
+                case "resign" -> resign();
                 case "quit" -> "quit";
                 case "help" -> help();
 
@@ -70,6 +71,12 @@ public class ChessClient implements NotificationHandler{
         }
         if (currentGame == null) {
             return "The game is still loading.";
+        }
+        ChessGame.TeamColor turn = currentGame.getTeamTurn();
+        if (turn == null ||
+                currentGame.isInCheckmate(turn) ||
+                currentGame.isInStalemate(turn)) {
+            return "Game is over.";
         }
         if (params.length != 2) {
             return "Please enter the start and end positions.";
@@ -104,6 +111,24 @@ public class ChessClient implements NotificationHandler{
         } catch (Exception e) {
             return e.getMessage();
         }
+    }
+    private String resign() throws ResponseException {
+        if (state != State.INGAME) {
+            return "You are not currently in a game.";
+        }
+        if (currentColor == null) {
+            return "Observers cannot resign.";
+        }
+
+        System.out.println("Are you sure you want to resign? (y/n)");
+        String input = scanner.nextLine().toLowerCase().trim();
+
+        if (!input.equals("y")) {
+            return "Resignation cancelled.";
+        }
+
+        server.resign(authToken, currentGameID);
+        return "";
     }
 
     public String help() {
@@ -374,6 +399,7 @@ public class ChessClient implements NotificationHandler{
             return e.getMessage();
         }
     }
+
     private boolean checkPromotion(ChessPosition start, ChessPosition end) {
         ChessPiece piece = currentGame.getBoard().getPiece(start);
 
