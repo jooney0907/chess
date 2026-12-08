@@ -44,6 +44,7 @@ public class Server {
             WebSocketHandler webSocketHandler = new WebSocketHandler(da);
             ws.onConnect(ctx -> {
                 System.out.println("WebSocket connected");
+                ctx.enableAutomaticPings();
             });
             ws.onMessage(webSocketHandler::onMessage);
             ws.onClose(webSocketHandler::onClose);
