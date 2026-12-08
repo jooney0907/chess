@@ -50,6 +50,7 @@ public class ChessClient implements NotificationHandler{
                 case "observe" -> observeGame(params);
                 case "redraw" -> redraw();
                 case "leave" -> leaveGame();
+                case "highlight" -> highlightMoves(params);
                 case "quit" -> "quit";
                 case "help" -> help();
 
@@ -292,7 +293,41 @@ public class ChessClient implements NotificationHandler{
         return "You have left the game.";
     }
 
+    private ChessPosition parseSquare(String square) throws Exception {
+        if (square == null || square.length() != 2) {
+            throw new Exception("Incorrect position. Expected positions examples: a2, h7, etc.");
+        }
+        char c = Character.toLowerCase(square.charAt(0));
+        char r = square.charAt(1);
+        if (c < 'a' || c > 'h') {
+            throw new Exception("Column must be a–h");
+        }
+        if (r < '1' || r > '8') {
+            throw new Exception("Row must be 1–8");
+        }
+        int col = c - 'a' + 1;
+        int row = r - '0';
 
-
+        return new ChessPosition(row, col);
+    }
+    private String highlightMoves(String[] params) {
+        if (state != State.INGAME) {
+            return "You are not currently in a game.";
+        }
+        if (currentGame == null) {
+            return "The game is still loading.";
+        }
+        if (params.length != 1) {
+            return "Please enter only one position.";
+        }
+        try {
+            ChessPosition position = parseSquare(params[0]);
+            PrintChessBoard printer = new PrintChessBoard(currentColor);
+            printer.highlightBoard(currentGame, position);
+            return "";
+        } catch (Exception e) {
+            return e.getMessage();
+        }
+    }
 
     }
